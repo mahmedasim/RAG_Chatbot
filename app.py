@@ -15,8 +15,15 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_groq import ChatGroq
 from langchain_huggingface import HuggingFaceEmbeddings
 
-from 3_chunking_methods import semantic_chunking, sentence_chunking, structure_aware_chunking
-from 4_retrieval_methods import similarity_threshold_search, reranking_retrieval
+# Import numbered modules via importlib (Python can't import names starting with digits)
+import importlib
+_chunking = importlib.import_module("3_chunking_methods")
+_retrieval = importlib.import_module("4_retrieval_methods")
+semantic_chunking = _chunking.semantic_chunking
+sentence_chunking = _chunking.sentence_chunking
+structure_aware_chunking = _chunking.structure_aware_chunking
+similarity_threshold_search = _retrieval.similarity_threshold_search
+reranking_retrieval = _retrieval.reranking_retrieval
 
 load_dotenv()
 
