@@ -30,84 +30,287 @@ KNOWLEDGE_BASE = "aiseason-document.txt"
 
 # ── Design tokens ────────────────────────────────────────────────────────────
 CHUNKING_COLORS = {
-    "semantic":  ("#0d9488", "Semantic"),   # teal
-    "sentence":  ("#4f46e5", "Sentence"),   # indigo
-    "structure": ("#d97706", "Structure"),  # amber
+    "semantic":  {"hex": "#0d9488", "bg": "#ccfbf1", "text": "#065f46", "label": "Semantic"},
+    "sentence":  {"hex": "#4f46e5", "bg": "#e0e7ff", "text": "#3730a3", "label": "Sentence"},
+    "structure": {"hex": "#d97706", "bg": "#fef3c7", "text": "#92400e", "label": "Structure"},
 }
 RETRIEVAL_COLORS = {
-    "similarity": ("#2563eb", "Similarity"),
-    "reranking":  ("#7c3aed", "Reranking"),
+    "similarity": {"hex": "#2563eb", "bg": "#dbeafe", "text": "#1e40af", "label": "Similarity"},
+    "reranking":  {"hex": "#7c3aed", "bg": "#ede9fe", "text": "#5b21b6", "label": "Reranking"},
 }
 
 # ── CSS ──────────────────────────────────────────────────────────────────────
 CUSTOM_CSS = """
 <style>
-/* --- global --- */
-.block-container { padding-top: 1.5rem; }
-
-/* --- result cards --- */
-.rag-card {
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 1.2rem 1.4rem;
-    margin-bottom: 1rem;
-    border-top: 4px solid var(--card-accent, #94a3b8);
-    box-shadow: 0 1px 3px rgba(0,0,0,.06);
+/* ── Reset & Global ──────────────────────────────────────────────────────── */
+.stApp, [data-testid="stAppViewContainer"] {
+    background-color: #F8FAFC !important;
 }
-.rag-card h4 {
+section[data-testid="stSidebar"] {
+    background-color: #F1F5F9 !important;
+    border-right: 1px solid #E2E8F0;
+}
+.block-container {
+    padding-top: 2rem !important;
+    max-width: 1200px;
+}
+
+/* ── Typography ──────────────────────────────────────────────────────────── */
+.main-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #0F172A;
     margin: 0 0 .15rem 0;
-    font-size: 1.05rem;
-    color: #1e293b;
+    letter-spacing: -0.02em;
 }
-.rag-card .badge {
-    display: inline-block;
-    font-size: .7rem;
-    font-weight: 600;
-    letter-spacing: .03em;
-    padding: .15rem .55rem;
-    border-radius: 4px;
-    color: #fff;
-    margin-right: .35rem;
-    vertical-align: middle;
-}
-.rag-card .answer {
-    margin: .6rem 0;
-    font-size: .92rem;
-    line-height: 1.55;
-    color: #334155;
-}
-.rag-card .meta {
-    font-size: .78rem;
-    color: #64748b;
-    margin-top: .4rem;
-}
-
-/* --- sidebar status --- */
-.status-dot {
-    display: inline-block;
-    width: 10px; height: 10px;
-    border-radius: 50%;
-    margin-right: 6px;
-    vertical-align: middle;
-}
-.status-live  { background: #22c55e; box-shadow: 0 0 6px #22c55e88; }
-.status-mock  { background: #f59e0b; box-shadow: 0 0 6px #f59e0b88; }
-
-/* --- section header bar --- */
-.section-bar {
-    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
-    color: #f8fafc;
-    padding: .6rem 1rem;
-    border-radius: 8px;
-    margin: 1rem 0 .6rem 0;
-    font-weight: 600;
+.main-subtitle {
+    color: #64748B;
     font-size: .95rem;
+    margin: 0 0 .3rem 0;
+    line-height: 1.5;
+    max-width: 700px;
+}
+.main-subtitle strong { color: #334155; }
+
+/* ── Section bar (results header) ────────────────────────────────────────── */
+.section-bar {
+    background: #F1F5F9;
+    border: 1px solid #E2E8F0;
+    color: #0F172A;
+    padding: .55rem 1rem;
+    border-radius: 8px;
+    margin: 1.2rem 0 .5rem 0;
+    font-weight: 600;
+    font-size: .9rem;
     display: flex;
     align-items: center;
     gap: .5rem;
 }
-.section-bar .icon { font-size: 1.1rem; }
+.section-bar .icon { font-size: 1rem; color: #2563EB; }
+
+/* ── Chunking row header ─────────────────────────────────────────────────── */
+.chunk-row-header {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    margin: 1.1rem 0 .45rem 0;
+    padding: .3rem .75rem;
+    border-radius: 6px;
+    font-size: .85rem;
+    font-weight: 600;
+}
+.chunk-row-header .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+/* ── Result cards ────────────────────────────────────────────────────────── */
+.rag-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 1.15rem 1.3rem;
+    margin-bottom: .75rem;
+    border-left: 4px solid var(--card-accent, #94A3B8);
+    box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+    transition: box-shadow .15s ease;
+}
+.rag-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.04);
+}
+.rag-card .card-header {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    flex-wrap: wrap;
+    margin-bottom: .5rem;
+}
+.rag-card .answer {
+    margin: .45rem 0;
+    font-size: .9rem;
+    line-height: 1.6;
+    color: #334155;
+}
+.rag-card .meta {
+    font-size: .78rem;
+    color: #94A3B8;
+    margin-top: .4rem;
+    padding-top: .4rem;
+    border-top: 1px solid #F1F5F9;
+}
+
+/* ── Badges (soft pastel with dark text) ─────────────────────────────────── */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+    padding: .2rem .6rem;
+    border-radius: 5px;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+.badge-mode {
+    background: #F1F5F9;
+    color: #475569;
+    border: 1px solid #E2E8F0;
+}
+
+/* ── Chip buttons (sample queries) ───────────────────────────────────────── */
+.stButton > button[key^="sample_"] {
+    background: #FFFFFF !important;
+    color: #334155 !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 20px !important;
+    font-size: .8rem !important;
+    padding: .35rem .9rem !important;
+    font-weight: 500 !important;
+    transition: all .15s ease !important;
+    text-align: left !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+.stButton > button[key^="sample_"]:hover {
+    background: #F1F5F9 !important;
+    border-color: #CBD5E1 !important;
+    color: #0F172A !important;
+}
+.stButton > button[key^="sample_"]:focus {
+    box-shadow: 0 0 0 2px #BFDBFE !important;
+    border-color: #2563EB !important;
+}
+
+/* ── Ask button ──────────────────────────────────────────────────────────── */
+.stButton > button[data-testid="stBaseButton-primary"] {
+    background: #2563EB !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    padding: .45rem 1.5rem !important;
+    transition: background .15s ease !important;
+}
+.stButton > button[data-testid="stBaseButton-primary"]:hover {
+    background: #1D4ED8 !important;
+}
+
+/* ── Text input ──────────────────────────────────────────────────────────── */
+.stTextInput > div > div > input {
+    background: #FFFFFF !important;
+    border: 1.5px solid #E2E8F0 !important;
+    border-radius: 8px !important;
+    color: #0F172A !important;
+    font-size: .92rem !important;
+    padding: .55rem .85rem !important;
+}
+.stTextInput > div > div > input:focus {
+    border-color: #2563EB !important;
+    box-shadow: 0 0 0 3px rgba(37,99,235,.12) !important;
+}
+.stTextInput > div > div > input::placeholder {
+    color: #94A3B8 !important;
+}
+
+/* ── Sidebar elements ────────────────────────────────────────────────────── */
+section[data-testid="stSidebar"] .stMarkdown h3,
+section[data-testid="stSidebar"] .stMarkdown h4 {
+    color: #0F172A !important;
+}
+section[data-testid="stSidebar"] .stCaption {
+    color: #64748B !important;
+}
+section[data-testid="stSidebar"] hr {
+    border-color: #E2E8F0 !important;
+}
+section[data-testid="stSidebar"] .stSlider label {
+    color: #334155 !important;
+    font-weight: 500 !important;
+}
+section[data-testid="stSidebar"] .stSlider [data-baseweb="thumb"] {
+    border-color: #2563EB !important;
+}
+section[data-testid="stSidebar"] .stSlider [data-baseweb="track"] {
+    background: #E2E8F0 !important;
+}
+
+/* ── Sidebar badges ──────────────────────────────────────────────────────── */
+.sidebar-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    font-size: .75rem;
+    font-weight: 600;
+    padding: .22rem .65rem;
+    border-radius: 5px;
+    margin: .15rem .25rem .15rem 0;
+}
+
+/* ── Status indicators ───────────────────────────────────────────────────── */
+.status-live {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    font-weight: 600;
+    color: #065F46;
+}
+.status-live .dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: #22C55E;
+    box-shadow: 0 0 6px rgba(34,197,94,.4);
+}
+.status-mock {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    font-weight: 600;
+    color: #92400E;
+}
+.status-mock .dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: #F59E0B;
+    box-shadow: 0 0 6px rgba(245,158,11,.4);
+}
+
+/* ── Warning / not-found alert ───────────────────────────────────────────── */
+.alert-not-found {
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    border-radius: 8px;
+    padding: .6rem .9rem;
+    color: #991B1B;
+    font-size: .88rem;
+    margin: .4rem 0;
+}
+
+/* ── Expander styling ────────────────────────────────────────────────────── */
+.streamlit-expanderHeader {
+    background: #F8FAFC !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 6px !important;
+    font-size: .82rem !important;
+    color: #475569 !important;
+}
+.streamlit-expanderHeader:hover {
+    background: #F1F5F9 !important;
+}
+
+/* ── Spinner ─────────────────────────────────────────────────────────────── */
+.stSpinner > div {
+    border-color: #2563EB transparent transparent transparent !important;
+}
+
+/* ── Success / info messages ─────────────────────────────────────────────── */
+.stAlert[data-baseweb="notification"][kind="positive"] {
+    background: #F0FDF4 !important;
+    border-color: #BBF7D0 !important;
+    color: #166534 !important;
+}
 </style>
 """
 
@@ -197,19 +400,34 @@ def retrieve_and_answer(stores, question, top_k=3, score_threshold=0.2):
 
 
 def render_card(chunking, retrieval, data):
-    hex_color, chunk_label = CHUNKING_COLORS[chunking]
-    _, ret_label = RETRIEVAL_COLORS[retrieval]
+    ck = CHUNKING_COLORS[chunking]
+    rt = RETRIEVAL_COLORS[retrieval]
     mode = "Mock" if data["mock"] else "Groq"
+
+    # Check if answer indicates not found
+    answer_lower = data["answer"].lower()
+    is_not_found = "not found" in answer_lower or "no relevant" in answer_lower
+
+    if is_not_found:
+        answer_html = (
+            f'<div class="alert-not-found">{data["answer"]}</div>'
+        )
+    else:
+        answer_html = f'<div class="answer">{data["answer"]}</div>'
 
     st.markdown(
         f"""
-        <div class="rag-card" style="--card-accent: {hex_color};">
-            <h4>
-                <span class="badge" style="background:{hex_color};">{chunk_label} Chunking</span>
-                <span class="badge" style="background:{RETRIEVAL_COLORS[retrieval][0]};">{ret_label} Retrieval</span>
-                <span class="badge" style="background:#64748b;">{mode}</span>
-            </h4>
-            <div class="answer">{data['answer']}</div>
+        <div class="rag-card" style="--card-accent: {ck['hex']};">
+            <div class="card-header">
+                <span class="badge" style="background:{ck['bg']};color:{ck['text']};">
+                    {ck['label']} Chunking
+                </span>
+                <span class="badge" style="background:{rt['bg']};color:{rt['text']};">
+                    {rt['label']} Retrieval
+                </span>
+                <span class="badge badge-mode">{mode}</span>
+            </div>
+            {answer_html}
             <div class="meta">
                 {len(data['docs'])} chunks &middot; {data['context_length']:,} chars context
             </div>
@@ -233,6 +451,16 @@ def render_card(chunking, retrieval, data):
                 st.caption("")
 
 
+def render_chunk_row_header(chunking):
+    ck = CHUNKING_COLORS[chunking]
+    st.markdown(
+        f'<div class="chunk-row-header" style="background:{ck["bg"]};color:{ck["text"]};">'
+        f'<span class="dot" style="background:{ck["hex"]};"></span>'
+        f'{ck["label"]} Chunking</div>',
+        unsafe_allow_html=True,
+    )
+
+
 # ── App ──────────────────────────────────────────────────────────────────────
 st.set_page_config(page_title="AI Season RAG Comparison", layout="wide")
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
@@ -244,13 +472,13 @@ with st.sidebar:
     mock = use_mock()
     if mock:
         st.markdown(
-            '<span class="status-dot status-mock"></span> <strong>Mock Mode</strong>',
+            '<div class="status-mock"><span class="dot"></span> Mock Mode</div>',
             unsafe_allow_html=True,
         )
-        st.caption("No Groq API key — using template answers. Add GROQ_API_KEY to .env for live responses.")
+        st.caption("No Groq API key — using template answers.")
     else:
         st.markdown(
-            '<span class="status-dot status-live"></span> <strong>Live (Groq)</strong>',
+            '<div class="status-live"><span class="dot"></span> Live (Groq)</div>',
             unsafe_allow_html=True,
         )
         model = os.getenv("GROQ_MODEL", "llama-3.1-8b-instant")
@@ -259,21 +487,26 @@ with st.sidebar:
     st.divider()
 
     top_k = st.slider("Top-K results", 1, 5, 3, help="Number of chunks to retrieve per method")
-    score_threshold = st.slider("Similarity threshold", 0.0, 1.0, 0.2, 0.05,
-                                help="Minimum similarity score to keep a chunk (similarity method only)")
+    score_threshold = st.slider(
+        "Similarity threshold", 0.0, 1.0, 0.2, 0.05,
+        help="Minimum similarity score to keep a chunk (similarity method only)",
+    )
 
     st.divider()
 
-    st.markdown("**Chunking methods**")
-    for key, (color, label) in CHUNKING_COLORS.items():
+    st.markdown("#### Methods")
+    st.markdown("**Chunking**")
+    for key, ck in CHUNKING_COLORS.items():
         st.markdown(
-            f'<span class="badge" style="background:{color}; font-size:.72rem;">{label}</span>',
+            f'<span class="sidebar-badge" style="background:{ck["bg"]};color:{ck["text"]};">'
+            f'{ck["label"]}</span>',
             unsafe_allow_html=True,
         )
-    st.markdown("**Retrieval methods**")
-    for key, (color, label) in RETRIEVAL_COLORS.items():
+    st.markdown("**Retrieval**")
+    for key, rt in RETRIEVAL_COLORS.items():
         st.markdown(
-            f'<span class="badge" style="background:{color}; font-size:.72rem;">{label}</span>',
+            f'<span class="sidebar-badge" style="background:{rt["bg"]};color:{rt["text"]};">'
+            f'{rt["label"]}</span>',
             unsafe_allow_html=True,
         )
 
@@ -282,16 +515,13 @@ with st.sidebar:
 
 # --- Header ---
 st.markdown(
-    """
-    <div style="margin-bottom:.2rem;">
-        <span style="font-size:1.6rem;font-weight:700;color:#1e293b;">AI Season RAG Comparison</span>
-    </div>
-    <p style="color:#475569;font-size:.95rem;margin-top:0;max-width:680px;">
-        Compare <strong>3 chunking strategies</strong> paired with <strong>2 retrieval techniques</strong> —
-        all 6 combinations shown side by side for a single query.
-        AI Season is a live, online AI Agents bootcamp (6 weeks, 18 sessions).
-    </p>
-    """,
+    '<div class="main-title">AI Season RAG Comparison</div>'
+    '<p class="main-subtitle">'
+    "Compare <strong>3 chunking strategies</strong> paired with "
+    "<strong>2 retrieval techniques</strong> — all 6 combinations shown "
+    "side by side for a single query. AI Season is a live, online "
+    "AI Agents bootcamp (6 weeks, 18 sessions)."
+    "</p>",
     unsafe_allow_html=True,
 )
 
@@ -332,7 +562,7 @@ sample_queries = [
     "What is the difference between LangChain and LangGraph?",
 ]
 st.markdown(
-    '<span style="font-size:.82rem;color:#64748b;font-weight:500;">Try a sample:</span>',
+    '<span style="font-size:.82rem;color:#94A3B8;font-weight:500;">Try a sample:</span>',
     unsafe_allow_html=True,
 )
 chip_cols = st.columns(3)
@@ -351,18 +581,15 @@ if st.button("Ask", type="primary", use_container_width=False):
         )
 
     st.markdown(
-        f'<div class="section-bar"><span class="icon">&#9654;</span> Results for: "{question}"</div>',
+        f'<div class="section-bar">'
+        f'<span class="icon">&#9654;</span> '
+        f'Results for: &ldquo;{question}&rdquo;'
+        f'</div>',
         unsafe_allow_html=True,
     )
 
     for chunking in ["semantic", "sentence", "structure"]:
-        chunk_color, chunk_label = CHUNKING_COLORS[chunking]
-        st.markdown(
-            f'<div style="margin:1rem 0 .4rem 0;">'
-            f'<span class="badge" style="background:{chunk_color};font-size:.82rem;padding:.2rem .7rem;">'
-            f'{chunk_label} Chunking</span></div>',
-            unsafe_allow_html=True,
-        )
+        render_chunk_row_header(chunking)
         col1, col2 = st.columns(2)
         for retrieval, col in zip(["similarity", "reranking"], [col1, col2]):
             with col:
