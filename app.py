@@ -10,7 +10,6 @@ import os
 import streamlit as st
 from dotenv import load_dotenv
 from langchain_chroma import Chroma
-from langchain_core.documents import Document
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_groq import ChatGroq
 from langchain_huggingface import HuggingFaceEmbeddings
@@ -185,13 +184,17 @@ if "stores" not in st.session_state:
         st.session_state.stores = build_vectorstores(text)
     # Show chunk counts
     for name, store in st.session_state.stores.items():
-        st.success(f"{name} chunking: {store._collection.count()} chunks indexed")
+        chunk_count = len(store.get()["ids"])
+        st.success(f"{name} chunking: {chunk_count} chunks indexed")
 
 # Query input
 st.markdown("---")
+if "question" not in st.session_state:
+    st.session_state.question = "How much does AI Season cost and is there a discount?"
 question = st.text_input(
     "Ask a question about AI Season:",
-    value="How much does AI Season cost and is there a discount?",
+    value=st.session_state.question,
+    key="question_input",
 )
 
 # Sample queries
@@ -208,7 +211,7 @@ cols = st.columns(3)
 for i, sq in enumerate(sample_queries):
     with cols[i % 3]:
         if st.button(sq, key=f"sample_{i}"):
-            question = sq
+            st.session_state.question = sq
             st.rerun()
 
 # Run comparison
